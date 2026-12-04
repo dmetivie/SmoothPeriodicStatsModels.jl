@@ -217,6 +217,12 @@ end
     @test HMMs.initialization(mi) == HMMs.initialization(legacy)
     @test mi.basis_A == m0.basis_A && mi.basis_B == m0.basis_B
 
+    # the least squares of the slices are silent unless `verbose = true`, with the same result
+    kws = (; n2t, past=Y_past, method, solve_kwargs=(; maxiters=1))
+    quiet = @test_logs initialize(MersenneTwister(5), m0, Y; kws...)
+    loud = @test_logs (:warn, r"returned MaxIters") match_mode = :any initialize(MersenneTwister(5), m0, Y; verbose=true, kws...)
+    @test parameters(quiet) == parameters(loud)
+
     # the bases of `m0` are kept, a spline included
     m0b = SmoothARPeriodicHMM(K, D, T; memory=order, season=(A=1, B=CyclicBSplineBasis(T, 4)))
     mib = initialize(MersenneTwister(5), m0b, Y; n2t, past=Y_past, method)

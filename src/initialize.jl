@@ -30,7 +30,7 @@ end
 SliceEM(; window=[0], n_random=10, dirichlet=0.8) = SliceEM(window, n_random, dirichlet)
 
 """
-    initialize([rng, ]m0::SmoothARPeriodicHMM, Y; n2t, past, method = SliceEM(), robust = true, ref_station = 1, maxiter = 100, tol = 1e-3, solver, solve_kwargs) -> SmoothARPeriodicHMM
+    initialize([rng, ]m0::SmoothARPeriodicHMM, Y; n2t, past, method = SliceEM(), robust = true, ref_station = 1, maxiter = 100, tol = 1e-3, solver, solve_kwargs, verbose = false) -> SmoothARPeriodicHMM
     initialize([rng, ]m0::SmoothPeriodicHMM, Y; n2t, method = SliceEM(), kwargs...) -> SmoothPeriodicHMM
 
 A starting point for fitting a model of the shape of `m0` to the `D × N` observations `Y`,
@@ -40,7 +40,8 @@ For `SmoothARPeriodicHMM`, `past = (; Y = Y_past)` holds the observations before
 many as the memory. The slices are fitted by [`fit_mle_all_slices`](@ref) from a random model
 whose states are sorted by the wetness of `ref_station`, then smoothed into the bases of `m0` by
 nonlinear least squares, which needs `using SimpleNonlinearSolve` (`solver` and `solve_kwargs`
-are those of that step). `maxiter` and `tol` are those of each EM run.
+are those of that step). That step does not warn when it stops unconverged, unless
+`verbose = true` (see [`fit_θ`](@ref)). `maxiter` and `tol` are those of each EM run.
 
 For `SmoothPeriodicHMM`, this is `fit_mle_all_slices(rng, m0, Y; n2t, Yₜ_extanted = window,
 n_random_ini = n_random)` with the other keywords, which needs `using Optimization`;
@@ -50,7 +51,7 @@ initialize(m0, Y; kwargs...) = initialize(GLOBAL_RNG, m0, Y; kwargs...)
 
 function initialize(rng::AbstractRNG, m0::SmoothARPeriodicHMM, Y::AbstractMatrix{<:Bool};
     n2t=n_to_t(size(Y, 2), m0.nT)::AbstractVector{<:Integer}, past=nothing, method::SliceEM=SliceEM(),
-    robust=true, ref_station::Integer=1, maxiter=100, tol=1e-3, solve_kwargs=(;), kwargs...)
+    robust=true, ref_station::Integer=1, maxiter=100, tol=1e-3, solve_kwargs=(;), verbose::Bool=false, kwargs...)
     K, D, T, size_order = size(m0)
     @argcheck size(Y, 1) == D "`Y` has $(size(Y, 1)) rows for $D sites"
     @argcheck 1 <= ref_station <= D "`ref_station` is a site of 1:$D, not $ref_station"
@@ -60,7 +61,7 @@ function initialize(rng::AbstractRNG, m0::SmoothARPeriodicHMM, Y::AbstractMatrix
     hmm = randARPeriodicHMM(rng, K, T, D, Int(log2(size_order)); ref_station)
     slices = fit_mle_all_slices(rng, hmm, Y, Y_past; n2t, Yₜ_extanted=method.window,
         n_random_ini=method.n_random, Dirichlet_α=method.dirichlet, robust, ref_station, maxiter, tol)
-    θᴬ, θᴮ = fit_θ!(slices, m0.basis_B; basis_A=m0.basis_A, basis_B=m0.basis_B, solve_kwargs, kwargs...)
+    θᴬ, θᴮ = fit_θ!(slices, m0.basis_B; basis_A=m0.basis_A, basis_B=m0.basis_B, solve_kwargs, verbose, kwargs...)
     return SmoothARPeriodicHMM(slices.a, θᴬ, θᴮ, T; basis_A=m0.basis_A, basis_B=m0.basis_B)
 end
 

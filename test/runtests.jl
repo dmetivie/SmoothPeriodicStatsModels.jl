@@ -1055,6 +1055,29 @@ end
     @test shmm_X.A ≈ shmm_ip.A && shmm_X.B == shmm_ip.B
 end
 
+@testset "fit_θ: verbose" begin
+    K, D, T, order, deg = 2, 3, 8, 1, 1
+    rng = MersenneTwister(2025)
+    hmm = Trig2ARPeriodicHMM(fill(1 / K, K), 0.5randn(rng, K, K - 1, 2deg + 1),
+        0.5randn(rng, K, D, 2^order, 2deg + 1), T)
+    kw = (; solve_kwargs=(; maxiters=1))   # every least squares fit stops unconverged
+    loud = @test_logs (:warn, r"returned MaxIters") match_mode = :any fit_θ(hmm, deg; kw...)
+    quiet = @test_logs fit_θ(hmm, deg; verbose=false, kw...)
+    @test quiet == loud
+    @test (@test_logs fit_θ!(copy(hmm), deg; verbose=false, kw...)) == loud
+    B = succprob.(hmm.B[1, :, 1, 1])
+    @test_logs (:warn, r"returned MaxIters") fit_θᴮ!(zeros(2deg + 1), B; kw...)
+    @test_logs fit_θᴮ!(zeros(2deg + 1), B; verbose=false, kw...)
+    @test_logs fit_θᴬ!(zeros(K - 1, 2deg + 1), hmm.A[1, :, :]; verbose=false, kw...)
+    # site-dependent memory
+    shmm = sARPeriodicHMM(fill(1 / K, K), 0.5randn(rng, K, K - 1, 2deg + 1),
+        [[0.5randn(rng, 2deg + 1) for _ = 1:2^o] for k = 1:K, o in (0, 1)], T)
+    @test_logs fit_θ!(shmm, deg; verbose=false, kw...)
+    # a one-state chain has no transition to fit; errors are still thrown
+    @test fit_θᴬ!(zeros(0, 2deg + 1), ones(1, T); verbose=false) == zeros(0, 2deg + 1)
+    @test_throws ArgumentError fit_θᴮ!(zeros(4), B; verbose=false)
+end
+
 @testset "ARPeriodicHMM: rand" begin
     K, D, T, order, deg = 2, 3, 5, 1, 1
     rng = MersenneTwister(3)

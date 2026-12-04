@@ -33,6 +33,9 @@ lists them.
 - `SmoothARPeriodicHMM(K, D, T; memory, season)`, a model of a given size with equal states.
 - `initialize(m0, Y; past, n2t, method = SliceEM(window, n_random, dirichlet))`, the slice
   starting point of the Bernoulli HMM, and of `SmoothPeriodicHMM`.
+- `verbose` for `solve_nlls` and the coefficient fits `fit_θ`, `fit_θ!`, `fit_θᴬ!` and `fit_θᴮ!`:
+  `verbose = false` silences the warning of a least squares fit that stops unconverged, such as
+  at `MaxIters`. It is `true` by default, and `false` in `initialize`.
 - `fit_mle(m::SmoothARPeriodicHMM, Y, W; past, n2t, fixed = (:A,))`, the fit given state
   weights; from a model of zero coefficients its emissions are those of `fit_mle_RO`.
 - `curve(m, :A)` and `curve(m, :p)` for the Bernoulli HMMs, with `times` and `state`.
