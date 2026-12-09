@@ -1,6 +1,9 @@
 using SmoothPeriodicStatsModels
-# The fitting routines live in a package extension, loaded by these four packages.
+# The fitting routines live in two package extensions, loaded by Optimization and SimpleNonlinearSolve.
 using Optimization, OptimizationOptimJL, SimpleNonlinearSolve, ForwardDiff
+using CairoMakie
+# Figures as PNG: as SVG their `text/html` is over Documenter's example size limit, which falls back to the PNG anyway.
+CairoMakie.activate!(type = "png")
 using Documenter
 using DocumenterLandingPage   # renders the hero and feature tiles of index.md
 using DocumenterCodeBlocks
@@ -20,6 +23,7 @@ GITHUB = "https://github.com/dmetivie/SmoothPeriodicStatsModels.jl"
 DocMeta.setdocmeta!(SmoothPeriodicStatsModels, :DocTestSetup, :(using SmoothPeriodicStatsModels); recursive = true)
 
 const OptimizationExt = Base.get_extension(SmoothPeriodicStatsModels, :SmoothPeriodicStatsModelsOptimizationExt)
+const NonlinearSolveExt = Base.get_extension(SmoothPeriodicStatsModels, :SmoothPeriodicStatsModelsSimpleNonlinearSolveExt)
 
 # Tutorials: the Literate scripts in `examples/`, rendered as pages of `docs/src/10-tutorials/`
 const tutorials_jl = joinpath(dirname(@__DIR__), "examples")
@@ -88,7 +92,7 @@ function list_pages()
 end
 
 makedocs(;
-    modules = [SmoothPeriodicStatsModels, OptimizationExt],
+    modules = [SmoothPeriodicStatsModels, OptimizationExt, NonlinearSolveExt],
     # the vendored TimeVaryingParameters.jl: its docstrings are that package's, not this manual's
     checkdocs_ignored_modules = [SmoothPeriodicStatsModels.TimeVaryingParameters],
     authors = "David Métivier <david.metivier@inrae.fr> and Caroline Cognot",
@@ -100,7 +104,7 @@ makedocs(;
             edit_link = "main",
             repolink = GITHUB,
             # the reference pages carry the docstring tooltips of DocumenterCodeBlocks
-            size_threshold_warn = 200 * 2^10,
+            size_threshold_warn = 250 * 2^10,
             size_threshold = 400 * 2^10,
             footer="[$NAME.jl]($GITHUB) v$PkgVERSION docs powered by [Documenter.jl](https://github.com/JuliaDocs/Documenter.jl)."
         ),
