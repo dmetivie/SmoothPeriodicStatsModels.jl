@@ -12,5 +12,5 @@ Modules = [SmoothPeriodicStatsModels, Base.get_extension(SmoothPeriodicStatsMode
     Base.get_extension(SmoothPeriodicStatsModels, :SmoothPeriodicStatsModelsSimpleNonlinearSolveExt)]
 Filter = t -> !(applicable(nameof, t) && Base.isexported(SmoothPeriodicStatsModels, nameof(t))) &&
     !(t in (rand, SmoothPeriodicStatsModels.HMMs.transition_matrix,
-    SmoothPeriodicStatsModels.HMMs.obs_distributions))
+    SmoothPeriodicStatsModels.HMMs.obs_distributions, SmoothPeriodicStatsModels.additional_loss))
 ```

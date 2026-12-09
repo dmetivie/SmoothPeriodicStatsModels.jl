@@ -9,9 +9,11 @@
 """
     fit_mle(m::SmoothARPeriodicHMM, Y, W; n2t, past, fixed = (:A,), solver, adtype, ensemble, additional_loss, solve_kwargs) -> SmoothARPeriodicHMM
 
-The emission coefficients, and the transitions unless they are `fixed`, of the HMM `m` fitted to
-the `D × N` observations `Y` given the state weights `W`: `OneHot(z, K)` for a known state path,
-or an `N × K` matrix of floats. Starts from `parameters(m)` and returns the fitted model alone.
+Fit the HMM `m` to the `D × N` observations `Y` given the state weights `W`.
+
+`W` is `OneHot(z, K)` for a known state path, or an `N × K` matrix of floats. The emission
+coefficients are fitted, and the transitions unless they are `fixed`. Starts from `parameters(m)`
+and returns the fitted model alone.
 
 - `additional_loss` is added to the negative loglikelihood of the emissions and of the transitions,
   see [`additional_loss`](@ref SmoothPeriodicStatsModels.additional_loss).

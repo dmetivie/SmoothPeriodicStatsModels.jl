@@ -6,9 +6,7 @@ All notable changes to this package are documented here. The format follows
 
 ## [4.2.0] - Unreleased
 
-Additive: every call of 4.1 works as before and gives the same numbers. The new forms are those
-5.0 keeps; the [4.2 to 5.0 guide](https://dmetivie.github.io/SmoothPeriodicStatsModels.jl/dev/20-guides/6-api-4.2-to-5.0/)
-lists them.
+Every call of 4.1 works as before and gives the same numbers. Some keywords are added.
 
 ### Added
 

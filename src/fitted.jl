@@ -40,12 +40,16 @@ end
 
 """
     coef(f::SeasonalFit) -> ComponentArray
-    coef(f::SeasonalFit, name::Symbol)
 
-The fitted coefficients: the whole container, or one parameter's block. `coef(f)` is
-`parameters(f.model)`, so `coef(f).ρ` works too.
+The fitted coefficients, `parameters(f.model)`, so `coef(f).ρ` works too.
 """
 StatsAPI.coef(f::SeasonalFit) = parameters(f.model)
+
+"""
+    coef(f::SeasonalFit, name::Symbol)
+
+One parameter's block of the fitted coefficients.
+"""
 StatsAPI.coef(f::SeasonalFit, name::Symbol) = getproperty(parameters(f.model), name)
 
 parameters(f::SeasonalFit) = parameters(f.model)

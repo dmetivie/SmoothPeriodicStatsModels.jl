@@ -72,9 +72,10 @@ end
     fit_mle(m::SmoothAR1, y, z; n2t, K, past, solver, adtype, ensemble, additional_loss, solve_kwargs) -> (m, history)
     fit_mle(m::SmoothAR1, y, W; n2t, past, solver, adtype, ensemble, additional_loss, solve_kwargs) -> (m, history)
 
-Maximum likelihood fit of one periodic AR(1) per hidden state, given the state sequence `z`, or
-`W = OneHot(z, K)`, or given state weights: an `N × K` matrix `W` whose row `n` weights the
-transition into `y[n]` in each state.
+Fit one periodic AR(1) per hidden state by maximum likelihood, given the states or their weights.
+
+The states are the sequence `z`, or `W = OneHot(z, K)`; the weights are an `N × K` matrix `W` whose
+row `n` weights the transition into `y[n]` in each state.
 
 `parameters(m).ρ` is `(2d+1) × K`, column `k` holding the coefficients of state `k`, so
 `curve(m, :ρ)` is `K × T` and `AR1(m)` carries `K × T` curves. A model built with
