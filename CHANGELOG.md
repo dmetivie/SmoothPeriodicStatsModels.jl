@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [4.3.0] - 2026-12-19
 
 Every call of 4.2 works as before and gives the same numbers. Some keywords are added.
 
