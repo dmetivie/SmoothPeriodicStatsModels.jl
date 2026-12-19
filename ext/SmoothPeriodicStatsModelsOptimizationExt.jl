@@ -51,7 +51,11 @@ using SmoothPeriodicStatsModels: ARPeriodicHMM, sARPeriodicHMM, ARPeriodicHMMSpa
     _check_seq_ends, _seq_ranges, _pasts, _memoryless_pasts, blockrange, paramnames, ncoef,
     # the additional loss of the fits
     _resolve_loss, _penalized, _penalized_data, _loss_value, _loss_float, _check_loss,
-    _BernoulliPhi, _RangePhi, _FamilyPhi, _SoftmaxPhi
+    _BernoulliPhi, _RangePhi, _FamilyPhi, _SoftmaxPhi,
+    # the emission estimators of the spatial HMM, and the direct fit
+    DirectLoglikelihood, OrthantEstimator, RandomQMC, FixedQMC, EPOrthant, emission_range,
+    _Phi, _Phiinv, _lnphi, _lnPhi, _richtmyer, _qmc_shift!, _spatial_correlations, _site_orders,
+    _orthant_loglikelihoods!
 
 # The solver stack this extension is triggered by. ForwardDiff makes the default `adtype`,
 # `AutoForwardDiff()`, usable; it is loaded here so that its Optimization extension is too.
@@ -62,6 +66,7 @@ using SciMLBase: successful_retcode, EnsembleProblem, EnsembleSerial, EnsembleTh
     EnsembleDistributed, remake, NullParameters, NoAD
 using ADTypes: NoAutoDiff
 using LinkFunctions: LogLink
+using LinearAlgebra: Symmetric, LowerTriangular, cholesky!, ldiv!, rdiv!, mul!
 
 # Shared by the fitting code and the parent package alike
 using ArgCheck
@@ -82,6 +87,8 @@ include("../src/fit/smooth_hmm.jl")
 include("../src/fit/weighted_hmm.jl")
 include("../src/fit/smooth_periodic_hmm.jl")
 include("../src/fit/slice_periodic_hmm.jl")
+include("../src/fit/orthant_gradient.jl")
+include("../src/fit/direct.jl")
 include("../src/fit/shmm.jl")
 include("../src/fit/add_sites.jl")
 include("../src/fit/spatial.jl")

@@ -64,7 +64,9 @@ _detach(m::SmoothARPeriodicHMMSpatial) =
 # the two Bernoulli models and `SmoothPeriodicHMM`. `obs` holds the columns of the observations.
 _columns(Y::AbstractMatrix) = [view(Y, :, n) for n in axes(Y, 2)]
 
-function _baum_welch!(fitted, obs, controls, seq_ends; maxiter, tol, display, robust, ps_iters, loss=nothing)
+function _baum_welch!(fitted, obs, controls, seq_ends; maxiter, tol, display, robust, ps_iters, loss=nothing,
+    finish=nothing)
+    _check_finish(finish)
     # With `robust`, the E-step reads clamped emission loglikelihoods. The wrapper holds `fitted`
     # itself, whose arrays the M-step rewrites in place, so it stays current.
     estep_model = robust ? RobustEmissions(fitted) : fitted
@@ -93,16 +95,20 @@ function _baum_welch!(fitted, obs, controls, seq_ends; maxiter, tol, display, ro
         if abs(logtots[end] - logtot) < tol
             (display in [:iter, :final]) &&
                 println("EM converged in $it iterations, logtot = $(logtots[end])")
-            return _detach(fitted), FitHistory(; converged=true, iterations=it, logtots,
+            history = FitHistory(; converged=true, iterations=it, logtots,
                 ps_iters=trajectory, loglikelihood=logtots[end], penalized=loss !== nothing)
+            finish === nothing || (history = _direct_finish!(fitted, obs, controls, seq_ends, finish, loss, history))
+            return _detach(fitted), history
         end
         logtot = logtots[end]
     end
     # `logtot` is the loglikelihood of the returned model, the starting one when `maxiter = 0`
     (display in [:iter, :final]) &&
         println("EM has not converged after $maxiter iterations, logtot = $logtot")
-    return _detach(fitted), FitHistory(; converged=false, iterations=maxiter, logtots,
+    history = FitHistory(; converged=false, iterations=maxiter, logtots,
         ps_iters=trajectory, loglikelihood=logtot, penalized=loss !== nothing)
+    finish === nothing || (history = _direct_finish!(fitted, obs, controls, seq_ends, finish, loss, history))
+    return _detach(fitted), history
 end
 
 # The loglikelihood less the additional loss at the current coefficients, which is what an EM fit
@@ -283,14 +289,14 @@ end
 function _fit_mle(m::SmoothARPeriodicHMM, Y, lag_cat, n2t, seq_ends;
     maxiter=100, tol=1e-3, display=:none, robust=false, ps_iters=false,
     solver=_required_solver(), adtype=default_adtype(), ensemble=default_ensemble(),
-    solve_kwargs=(;), additional_loss=nothing)
+    solve_kwargs=(;), additional_loss=nothing, finish=nothing)
     @argcheck display in [:none, :iter, :final]
     @argcheck maxiter >= 0
     cfg = SmoothHMMContext(m, Y, lag_cat, n2t; solver, adtype, ensemble, solve_kwargs, additional_loss)
     fitted = SmoothARPeriodicHMM(copy(m.ps), copy(m.stored), m.nT, m.basis_A, m.basis_B, cfg)
     _refresh!(fitted)   # the coefficients may have been edited in place since `m` was built
     return _baum_welch!(fitted, _columns(Y), SeasonalControls(n2t, lag_cat), seq_ends;
-        maxiter, tol, display, robust, ps_iters, loss=cfg.loss)
+        maxiter, tol, display, robust, ps_iters, loss=cfg.loss, finish)
 end
 
 # # The site-dependent variant
@@ -402,7 +408,7 @@ end
 function _fit_mle(m::SmoothsARPeriodicHMM, Y, lag_cat, n2t, seq_ends;
     maxiter=100, tol=1e-3, display=:none, robust=false, ps_iters=false,
     solver=_required_solver(), adtype=default_adtype(), ensemble=default_ensemble(),
-    solve_kwargs=(;), additional_loss=nothing)
+    solve_kwargs=(;), additional_loss=nothing, finish=nothing)
     @argcheck display in [:none, :iter, :final]
     @argcheck maxiter >= 0
     cfg = SmoothsHMMContext(m, Y, lag_cat, n2t; solver, adtype, ensemble, solve_kwargs, additional_loss)
@@ -410,7 +416,7 @@ function _fit_mle(m::SmoothsARPeriodicHMM, Y, lag_cat, n2t, seq_ends;
         m.basis_A, m.basis_B, cfg)
     _refresh!(fitted)   # the coefficients may have been edited in place since `m` was built
     return _baum_welch!(fitted, _columns(Y), SeasonalControls(n2t, lag_cat), seq_ends;
-        maxiter, tol, display, robust, ps_iters, loss=cfg.loss)
+        maxiter, tol, display, robust, ps_iters, loss=cfg.loss, finish)
 end
 
 # # The spatial variant
@@ -530,7 +536,8 @@ Keywords beyond those of the other HMM fits: `QMC_E` multiplies the model's `QMC
 E-step, `maxiters_R` caps the solver iterations of the range M-step, and `tdist`/`wp` choose the
 pairs of sites in its composite likelihood. `rng` seeds the quasi-Monte-Carlo estimates of the
 E-steps, which makes the fit reproducible whatever the number of threads; without it they draw
-from the default generator of each task.
+from the default generator of each task. `emission` chooses how the E-step computes the emission
+probabilities: [`RandomQMC`](@ref) (the default), [`FixedQMC`](@ref) or [`EPOrthant`](@ref).
 """
 function fit_mle(m::SmoothARPeriodicHMMSpatial, Y::AbstractArray{<:Bool},
     Y_past::AbstractArray{<:Bool};
@@ -541,11 +548,12 @@ end
 function _fit_mle(m::SmoothARPeriodicHMMSpatial, Y, lag_cat, n2t, seq_ends;
     maxiter=100, tol=1e-3, display=:none, robust=false, ps_iters=false,
     tdist=1, wp=1.0 .* (m.stored.h .< maximum(m.stored.h) * tdist),
-    QMC_E=1, maxiters_R=10, rng=nothing,
+    QMC_E=1, maxiters_R=10, rng=nothing, emission::OrthantEstimator=RandomQMC(),
     solver=_required_solver(), adtype=default_adtype(), ensemble=default_ensemble(),
-    solve_kwargs=(;), additional_loss=nothing)
+    solve_kwargs=(;), additional_loss=nothing, finish=nothing)
     @argcheck display in [:none, :iter, :final]
     @argcheck maxiter >= 0
+    _check_finish(finish)
 
     N = size(Y, 2)
     controls = SeasonalControls(n2t, lag_cat)
@@ -567,7 +575,7 @@ function _fit_mle(m::SmoothARPeriodicHMMSpatial, Y, lag_cat, n2t, seq_ends;
     # The threaded batch evaluation, which is the whole reason `CachedEmissions` exists.
     function estep!()
         loglikelihoods!(cached.LL, fitted.stored, Y, lag_cat; n2t=n2t,
-            QMC_m=fitted.stored.QMC_m * cfg.QMC_E, rng)
+            QMC_m=fitted.stored.QMC_m * cfg.QMC_E, rng, emission)
         robust && _clamp_inf!(cached.LL)
         HMMs.forward_backward!(storage, cached, obs, controls; seq_ends)
         return _penalized_loglikelihood(sum(storage.logL), loss, fitted)
@@ -618,8 +626,11 @@ function _fit_mle(m::SmoothARPeriodicHMMSpatial, Y, lag_cat, n2t, seq_ends;
     _refresh!(fitted)
     (display in [:iter, :final]) && !converged &&
         println("EM has not converged after $it_done iterations, logtot = $best_logtot")
-    return _detach(fitted), FitHistory(; converged, iterations=it_done, logtots,
+    history = FitHistory(; converged, iterations=it_done, logtots,
         ps_iters=trajectory, best_iteration=best_it, loglikelihood=best_logtot, penalized=loss !== nothing)
+    finish === nothing ||
+        (history = _direct_finish!(fitted, obs, controls, seq_ends, finish, loss, history; emission))
+    return _detach(fitted), history
 end
 
 # # Model selection

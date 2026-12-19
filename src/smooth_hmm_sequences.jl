@@ -139,16 +139,18 @@ function StatsAPI.loglikelihood(m::Union{SmoothsARPeriodicHMM,sARPeriodicHMM}, Y
 end
 
 """
-    loglikelihood(m::SmoothARPeriodicHMMSpatial, Y, Y_past; n2t, rng = nothing) -> Float64
+    loglikelihood(m::SmoothARPeriodicHMMSpatial, Y, Y_past; n2t, rng = nothing, emission = RandomQMC()) -> Float64
 
 The marginal loglikelihood of `Y` under `m`. Stochastic: the emission is a quasi-Monte-Carlo
 estimate, so repeated calls differ, unless `rng` seeds it. Raise the model's `QMC_m` to tighten
-it. Also defined for `ARPeriodicHMMSpatial`.
+it. A deterministic `emission` ([`FixedQMC`](@ref), [`EPOrthant`](@ref)) gives the same value at
+every call. Also defined for `ARPeriodicHMMSpatial`.
 """
 function StatsAPI.loglikelihood(m::Union{SmoothARPeriodicHMMSpatial,ARPeriodicHMMSpatial},
     Y::AbstractArray{<:Bool}, Y_past::AbstractArray{<:Bool};
-    n2t=n_to_t(size(Y, 2), _period(m))::AbstractVector{<:Integer}, rng=nothing)
-    return _loglikelihood(m, _sequences(m, Y, Y_past, n2t)...; rng)
+    n2t=n_to_t(size(Y, 2), _period(m))::AbstractVector{<:Integer}, rng=nothing,
+    emission::OrthantEstimator=RandomQMC())
+    return _loglikelihood(m, _sequences(m, Y, Y_past, n2t)...; rng, emission)
 end
 
 """
@@ -208,13 +210,13 @@ function _loglikelihood(m::Union{SmoothPeriodicHMM,PeriodicHMMDists}, Y, n2t, se
 end
 
 function _loglikelihood(m::Union{SmoothARPeriodicHMMSpatial,ARPeriodicHMMSpatial}, Y, lag_cat, n2t, seq_ends;
-    rng=nothing)
+    rng=nothing, emission::OrthantEstimator=RandomQMC())
     hmm = _evaluated(m)
     N, K = size(Y, 2), size(hmm.A, 1)
     controls = SeasonalControls(n2t, lag_cat)
     obs = [view(Y, :, n) for n = 1:N]
     cached = CachedEmissions(hmm, zeros(N, K))
-    loglikelihoods!(cached.LL, hmm, Y, lag_cat; n2t=n2t, rng)
+    loglikelihoods!(cached.LL, hmm, Y, lag_cat; n2t=n2t, rng, emission)
     return HMMs.logdensityof(cached, obs, controls; seq_ends)
 end
 

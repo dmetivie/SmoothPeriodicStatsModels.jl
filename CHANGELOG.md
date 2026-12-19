@@ -4,6 +4,28 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+Every call of 4.2 works as before and gives the same numbers. Some keywords are added.
+
+### Added
+
+- Estimators of the emission probability of the spatial HMM, chosen by the keyword `emission` of its `fit_mle`,
+  `loglikelihoods` and `loglikelihood`:
+  - `RandomQMC()`, the default: MvNormalCDF's quasi-Monte-Carlo, as before;
+  - `FixedQMC(; points, seed)`: quasi-Monte-Carlo with a fixed site order and fixed points, which is unbiased and
+    deterministic;
+  - `EPOrthant(; correction, tol, maxsweeps)`: expectation propagation with the pair correction of Opper, Paquet
+    and Winther, which is deterministic and nearly unbiased.
+- `finish = DirectLoglikelihood(; maxiters, rounds, emission)` in the `fit_mle` of `SmoothARPeriodicHMM`,
+  `SmoothsARPeriodicHMM`, `SmoothPeriodicHMM` and `SmoothARPeriodicHMMSpatial`. After the EM, or in its place with
+  `maxiter = 0`, the fit's `solver` maximizes the loglikelihood, less `additional_loss`, in all the coefficients and
+  the initial law at once. It uses the gradient of the Fisher identity; for the spatial HMM, the objective and its
+  gradient are those of `FixedQMC`. The `FitHistory` appends the loglikelihood after each round.
+- `fit_mle(m::SmoothARPeriodicHMMSpatial, Y, W; past, n2t, fixed, finish)`, the spatial fit given state weights.
+  The emissions get the M-step of the EM. With `finish`, the margins and the range are then fitted jointly to the
+  `FixedQMC` weighted loglikelihood. Before, this call threw an `ArgumentError`.
+
 ## [4.2.0] - 2026-12-11
 
 Every call of 4.1 works as before and gives the same numbers. Some keywords are added.

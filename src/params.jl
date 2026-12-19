@@ -210,6 +210,26 @@ Whether the fit reported convergence.
 """
 converged(h::FitHistory) = h.converged
 
+"""
+    DirectLoglikelihood(; maxiters = 150, rounds = 1, emission = nothing)
+
+The direct maximization of the loglikelihood of an HMM in all its coefficients and its initial law, after its EM.
+
+Pass it as the `finish` of `fit_mle`; with `maxiter = 0` it replaces the EM. It runs the fit's `solver` for at most
+`maxiters` iterations per round. For the spatial HMM, `emission` is the estimator of the objective, a
+[`FixedQMC`](@ref) by default, whose site order is chosen again at each of the `rounds`.
+"""
+struct DirectLoglikelihood{E}
+    maxiters::Int
+    rounds::Int
+    emission::E
+end
+function DirectLoglikelihood(; maxiters=150, rounds=1, emission=nothing)
+    maxiters >= 1 || throw(ArgumentError("`maxiters` must be positive, got $maxiters"))
+    rounds >= 1 || throw(ArgumentError("`rounds` must be positive, got $rounds"))
+    return DirectLoglikelihood(Int(maxiters), Int(rounds), emission)
+end
+
 function Base.show(io::IO, ::MIME"text/plain", h::FitHistory)
     print(io, "FitHistory: ", h.converged ? "converged" : "did NOT converge",
         " in ", h.iterations, " iteration", h.iterations == 1 ? "" : "s")

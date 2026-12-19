@@ -141,7 +141,7 @@ end
 function _fit_mle(m::SmoothPeriodicHMM, Y, n2t, seq_ends;
     maxiter=100, tol=1e-3, display=:none, robust=false, ps_iters=false,
     solver=_required_solver(), adtype=default_adtype(), ensemble=default_ensemble(),
-    solve_kwargs=(;), additional_loss=nothing)
+    solve_kwargs=(;), additional_loss=nothing, finish=nothing)
     @argcheck display in [:none, :iter, :final]
     @argcheck maxiter >= 0
     @argcheck size(Y, 1) == size(m, 2) "the observations have $(size(Y, 1)) rows and the emission blocks cover $(size(m, 2))"
@@ -149,7 +149,7 @@ function _fit_mle(m::SmoothPeriodicHMM, Y, n2t, seq_ends;
     fitted = SmoothPeriodicHMM(copy(m.ps), m.families, copy(m.stored), m.nT, m.basis_A, cfg)
     _refresh!(fitted)   # the coefficients may have been edited in place since `m` was built
     return _baum_welch!(fitted, _columns(Y), SeasonalControls(n2t), seq_ends;
-        maxiter, tol, display, robust, ps_iters, loss=cfg.loss)
+        maxiter, tol, display, robust, ps_iters, loss=cfg.loss, finish)
 end
 
 """

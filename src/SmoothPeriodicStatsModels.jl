@@ -94,7 +94,7 @@ include("utilities.jl")
 
 # ## Explicit parameters, and what a fit reports
 include("params.jl")
-export parameters, nparams, ncolumns, column, FitHistory, converged
+export parameters, nparams, ncolumns, column, FitHistory, converged, DirectLoglikelihood
 
 # ## State weights, the third argument of the fits given the hidden states
 include("onehot.jl")
@@ -160,10 +160,13 @@ include("sHHMM_Bernoulli/HMM_utilities.jl")
 # for HMMSPA
 using MvNormalCDF
 using SpecialFunctions
+using LinearAlgebra: BLAS, Symmetric, SymTridiagonal, LowerTriangular, cholesky!, ldiv!, rdiv!, mul!, dot, eigen
 include("HHMM_Bernoulli_spatial/fast_bivariate_cdf.jl")
 include("HHMM_Bernoulli_spatial/SpatialBernoulli.jl")
 include("HHMM_Bernoulli_spatial/periodichmmspa.jl")
+include("HHMM_Bernoulli_spatial/orthant.jl")
 include("HHMM_Bernoulli_spatial/likelihoods.jl")
+export OrthantEstimator, RandomQMC, FixedQMC, EPOrthant
 include("HHMM_Bernoulli_spatial/viterbi.jl")
 include("HHMM_Bernoulli_spatial/trig_conversion.jl")
 

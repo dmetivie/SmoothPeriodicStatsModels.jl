@@ -2,6 +2,7 @@ using Test
 using SmoothPeriodicStatsModels
 using Distributions, Random
 using Optimization, OptimizationOptimJL
+using OptimizationOptimJL.Optim # its solvers: OptimizationOptimJL 0.4.19 exports `Optim` alone
 using SimpleNonlinearSolve, ForwardDiff # with Optimization, these trigger the fitting extension
 using Ipopt, OptimizationMOI
 using SciMLBase: successful_retcode
@@ -2163,6 +2164,9 @@ include("engine_types.jl")
 
 # The `additional_loss` keyword of every fit: penalized likelihood
 include("penalty.jl")
+
+# The estimators of the spatial emission and the direct maximization of the loglikelihood
+include("direct.jl")
 
 # The tests of the vendored TimeVaryingParameters.jl, in `src/TimeVaryingParameters/`
 include("timevaryingparameters.jl")

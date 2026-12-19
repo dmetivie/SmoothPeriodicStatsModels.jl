@@ -13,9 +13,10 @@ function likelihoods!(L::AbstractMatrix, hmm::ARPeriodicHMMSpatial, Y::AbstractM
     end
 end
 
-function loglikelihoods!(LL::AbstractMatrix, hmm::ARPeriodicHMMSpatial, Y::AbstractMatrix{<:Bool}, lag_cat::AbstractMatrix{<:Integer}; n2t=n_to_t(size(LL, 1), size(hmm, 3))::AbstractVector{<:Integer}, QMC_m=hmm.QMC_m, rng=nothing)
+function loglikelihoods!(LL::AbstractMatrix, hmm::ARPeriodicHMMSpatial, Y::AbstractMatrix{<:Bool}, lag_cat::AbstractMatrix{<:Integer}; n2t=n_to_t(size(LL, 1), size(hmm, 3))::AbstractVector{<:Integer}, QMC_m=hmm.QMC_m, rng=nothing, emission::OrthantEstimator=RandomQMC())
     N, K, D, T = size(Y, 2), size(hmm, 1), size(hmm, 2), size(hmm, 3)
     @argcheck size(LL) == (N, K)
+    emission isa RandomQMC || return _orthant_loglikelihoods!(LL, hmm, Y, lag_cat, n2t, emission, QMC_m)
     # One seed per observation, drawn before the threads start: observation `n` then uses its
     # own generator whatever thread runs it, so the result does not depend on the thread count.
     seeds = rng === nothing ? nothing : rand(rng, UInt64, N)
@@ -46,13 +47,13 @@ function loglikelihoods!(LL::AbstractMatrix, hmm::ARPeriodicHMMSpatial, Y::Abstr
     end
 end
 
-function loglikelihoods(hmm::ARPeriodicHMMSpatial, Y::AbstractArray{<:Bool}, Y_past::AbstractArray{<:Bool}; robust=false, n2t=n_to_t(size(Y, 2), size(hmm.B, 2))::AbstractVector{<:Integer}, QMC_m=hmm.QMC_m, rng=nothing)
+function loglikelihoods(hmm::ARPeriodicHMMSpatial, Y::AbstractArray{<:Bool}, Y_past::AbstractArray{<:Bool}; robust=false, n2t=n_to_t(size(Y, 2), size(hmm.B, 2))::AbstractVector{<:Integer}, QMC_m=hmm.QMC_m, rng=nothing, emission::OrthantEstimator=RandomQMC())
     N, K = size(Y, 2), size(hmm, 1)
     LL = Matrix{Float64}(undef, N, K)
 
     lag_cat = _lag_cat(hmm, Y, Y_past)
 
-    loglikelihoods!(LL, hmm, Y, lag_cat; n2t=n2t, QMC_m=QMC_m, rng)
+    loglikelihoods!(LL, hmm, Y, lag_cat; n2t=n2t, QMC_m=QMC_m, rng, emission)
     if robust
         _clamp_inf!(LL)
     end

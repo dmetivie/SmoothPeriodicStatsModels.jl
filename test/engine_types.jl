@@ -367,7 +367,9 @@ end
     f1, h1 = fit_mle(m, Y, Y_past; rng=Xoshiro(1), kw...)
     f2, h2 = fit_mle(m, Y; past=Y_past, rng=Xoshiro(1), kw...)
     @test parameters(f1) == parameters(f2) && h1.logtots == h2.logtots
-    @test_throws ArgumentError fit_mle(m, Y, OneHot(z, K); kw...)
+    # given the states: the memory needs `past.Y`
+    @test_throws ArgumentError fit_mle(m, Y, OneHot(z, K); n2t, solver=SOLVER)
+    @test fit_mle(m, Y, OneHot(z, K); past=(; Y=Y_past), n2t, solver=SOLVER) isa SmoothARPeriodicHMMSpatial
 
     # the same numbers whatever the number of threads
     code = """

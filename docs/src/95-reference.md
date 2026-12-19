@@ -62,6 +62,17 @@ Modules = [SmoothPeriodicStatsModels, Base.get_extension(SmoothPeriodicStatsMode
 Filter = t -> t in (fit_mle, OneHot, FitHistory, converged)
 ```
 
+## Spatial emission and direct maximization
+
+The estimators of the emission probability of the spatial HMM, the keyword `emission` of its fit and likelihoods,
+and the direct maximization of the loglikelihood, the keyword `finish` of the HMM fits.
+
+```@autodocs
+Modules = [SmoothPeriodicStatsModels, Base.get_extension(SmoothPeriodicStatsModels, :SmoothPeriodicStatsModelsOptimizationExt),
+    Base.get_extension(SmoothPeriodicStatsModels, :SmoothPeriodicStatsModelsSimpleNonlinearSolveExt)]
+Filter = t -> t in (OrthantEstimator, RandomQMC, FixedQMC, EPOrthant, DirectLoglikelihood)
+```
+
 ## Additional loss
 
 The `additional_loss` keyword of the fits, and ready-made terms for it; see the

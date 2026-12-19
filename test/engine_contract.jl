@@ -387,7 +387,7 @@ end
     @assert occursin("using Optimization", msg(() -> fit_mle(m, y; solver = nothing)))
     @assert occursin("using Optimization", msg(() -> fit(SeasonalFit, m, y)))
     @assert occursin("using SimpleNonlinearSolve", msg(() -> fit_θᴮ!(zeros(3), fill(0.5, 10))))
-    using Optimization, OptimizationOptimJL
+    using Optimization, OptimizationOptimJL, OptimizationOptimJL.Optim
     @assert Base.get_extension(SmoothPeriodicStatsModels, :SmoothPeriodicStatsModelsOptimizationExt) !== nothing
     @assert Base.get_extension(SmoothPeriodicStatsModels, :SmoothPeriodicStatsModelsSimpleNonlinearSolveExt) === nothing
     m1, h = fit_mle(m, y; solver = LBFGS())

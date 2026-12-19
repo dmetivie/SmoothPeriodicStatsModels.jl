@@ -17,6 +17,7 @@ using LogExpFunctions: logistic
 using ForwardDiff
 using StableRNGs
 using Optimization, OptimizationOptimJL
+using OptimizationOptimJL.Optim # its solvers: OptimizationOptimJL 0.4.19 exports `Optim` alone
 
 const TVP = TimeVaryingParameters
 const SOLVER = BFGS()
