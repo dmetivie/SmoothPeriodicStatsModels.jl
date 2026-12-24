@@ -2,20 +2,7 @@
 
 Guidance for AI agents working in the SmoothPeriodicStatsModels.jl repository.
 
-This is a bare-bones starting point. Expand it with project-specific paths,
-commands, and conventions as the package grows.
-
-## Overview
-
-SmoothPeriodicStatsModels.jl is a Julia package. Source lives in `src/` and tests in `test/`.
-
-## Development commands
+The full guidance (commands, architecture, conventions) is in [CLAUDE.md](CLAUDE.md). It applies to every agent.
 
 - **Test**: `julia --project=. -e "using Pkg; Pkg.test()"`
-- **REPL with the project active**: `julia --project=.`
-
-## Conventions
-
-- Match the existing code style in `src/`.
-- Add or update tests in `test/` for any behavior change.
-- Keep public API changes documented.
+- **Docs**: `julia --project=docs docs/make.jl`

@@ -71,9 +71,11 @@ declaration.
 
 ## Versions and downstream use
 
-- Version 4.2.0 is unreleased and additive over 4.1: old calls must give the same numbers. The forms that 5.0 keeps
-  are listed in `docs/src/20-guides/6-api-4.2-to-5.0.md`. `CHANGELOG.md` follows Keep a Changelog, with an
-  "Unreleased" entry.
+- Version 4.2.0 is released (tag `v4.2.0`) and additive over 4.1: old calls must give the same numbers. Work on
+  `main` stays additive; new entries go under an "Unreleased" heading of `CHANGELOG.md` (Keep a Changelog).
+- Version 5.0 is developed on the `v5` branch, a separate worktree at `../SmoothPeriodicStatsModels-v5`. It drops the
+  version-4 call forms. The forms that 5.0 keeps, which 4.2 already accepts, are listed in
+  `docs/src/20-guides/6-api-4.2-to-5.0.md`.
 - StochasticWeatherGenerators.jl (`../StochasticWeatherGenerators`, a monorepo of libraries in `lib/`) uses this
   checkout through `[sources]` paths, so a change here reaches its libraries immediately. Its Blocks library wraps
   SPSM calls in `lib/StochasticWeatherGeneratorsBlocks/src/spsm.jl`. Development happens on the `evolution` branch of
